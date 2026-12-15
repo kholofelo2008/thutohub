@@ -2,7 +2,7 @@
 
 {% block title %}Admin Dashboard - ThutoHub{% endblock %}
 
-{% block content %}
+{% block content %}<div class="container-fluid mb-3"><a class="btn btn-primary" href="{% url 'dashboard:manage' %}">Manage teachers, learners and classes</a><a class="btn btn-outline-primary ms-2" href="{% url 'dashboard:import_learners' %}">Import learners CSV</a></div>
 <div class="container-fluid mt-4">
     <div class="d-flex justify-content-between align-items-center mb-5">
         <h2 class="mb-0">Admin Dashboard</h2>

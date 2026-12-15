@@ -38,8 +38,8 @@ class User(AbstractUser):
         help_text="Grade for learners (leave blank for other roles)"
     )
     
-    # For learners/parents: link relationships later
-    # e.g. parent = models.ForeignKey('self', null=True, blank=True, on_delete=models.SET_NULL, related_name='children')
+    children = models.ManyToManyField('self', symmetrical=False, blank=True, related_name='parents', limit_choices_to={'role': 'learner'})
+    privacy_consent_at = models.DateTimeField(null=True, blank=True)
     
     def __str__(self):
         return f"{self.username} ({self.get_role_display()})"

@@ -6,8 +6,9 @@ from .forms import AnnouncementForm
 
 @login_required
 def announcement_list(request):
-    # Show only active ones
-    announcements = Announcement.objects.filter(is_active=True).order_by('-created_at')
+    from dashboard.views import visible_announcements
+    grades = list(request.user.school_classes.values_list('grade', flat=True)) if request.user.role == 'learner' else list(request.user.teaching_classes.values_list('grade', flat=True)) if request.user.role == 'teacher' else list(request.user.children.values_list('grade', flat=True)) if request.user.role == 'parent' else []
+    announcements = visible_announcements(request.user, grades)
 
     # Optional: filter by role later
     if request.user.role == 'parent':
@@ -41,5 +42,8 @@ def announcement_create(request):
 @login_required
 def announcement_detail(request, pk):
     announcement = get_object_or_404(Announcement, pk=pk, is_active=True)
+    from dashboard.views import visible_announcements
+    grades = list(request.user.school_classes.values_list('grade', flat=True)) if request.user.role == 'learner' else []
+    if not visible_announcements(request.user, grades).filter(pk=pk).exists(): return redirect('announcements:list')
     return render(request, 'announcements/detail.html', {'announcement':
     announcement})

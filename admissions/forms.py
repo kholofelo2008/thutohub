@@ -1,7 +1,10 @@
 from django import forms
+from django.utils import timezone
 from .models import AdmissionApplication
 
 class AdmissionApplicationForm(forms.ModelForm):
+    privacy_consent = forms.BooleanField(required=True, label='I have read the privacy notice and consent to processing of this application data.')
+
     class Meta:
         model = AdmissionApplication
         fields = [

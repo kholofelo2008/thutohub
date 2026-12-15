@@ -5,6 +5,7 @@ from django.db.models import Q
 from .models import Message
 from accounts.models import User
 from django.db.models import Max
+from django.utils import timezone
 
 @login_required
 def inbox(request):
@@ -45,13 +46,13 @@ def inbox(request):
 def chat_detail(request, user_id):
     other_user = get_object_or_404(User, id=user_id)
 
-    # Security: only allow teacher ↔ learner or admin
+    # Security: only allow teacher ↔ learner in a shared class, or admin
     # Security: allow teacher ↔ learner AND learner ↔ learner
     if not (
-      (request.user.is_teacher and other_user.is_learner) or
-      (request.user.is_learner and other_user.is_teacher) or
-      (request.user.is_learner and other_user.is_learner) or   # ← added this line
-      request.user.is_admin):
+      (request.user.role == 'teacher' and other_user.role == 'learner' and other_user.school_classes.filter(class_teacher=request.user).exists()) or
+      (request.user.role == 'learner' and other_user.role == 'teacher' and request.user.school_classes.filter(class_teacher=other_user).exists()) or
+      (request.user.role == 'learner' and other_user.role == 'learner' and request.user.school_classes.filter(learners=other_user).exists()) or
+      request.user.is_admin or request.user.is_superuser):
       messages.error(request, "You can only chat with teachers or other learners.")
       return redirect('chat:inbox')
     
@@ -85,7 +86,7 @@ def my_learners(request):
         return redirect('chat:inbox')
 
     # For now, show all learners (later filter by class/grade)
-    learners = User.objects.filter(role='learner').order_by('username')
+    learners = User.objects.filter(role='learner', school_classes__class_teacher=request.user).distinct().order_by('username')
 
     return render(request, 'chat/my_learners.html', {'learners': learners})
     
@@ -97,9 +98,7 @@ def my_classmates(request):
         return redirect('chat:inbox')
 
     # Show all other learners (later you can filter by same grade/class)
-    classmates = User.objects.filter(
-        role='learner'
-    ).exclude(id=request.user.id).order_by('username')
+    classmates = User.objects.filter(role='learner', school_classes__in=request.user.school_classes.all()).exclude(id=request.user.id).distinct().order_by('username')
 
     return render(request, 'chat/my_classmates.html', {
         'classmates': classmates

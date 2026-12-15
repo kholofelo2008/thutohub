@@ -1,7 +1,7 @@
 {% load static %}
 
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="dark">  <!-- starts in dark mode by default -->
+<html lang="en" data-bs-theme="light">  <!-- starts in dark mode by default -->
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -36,13 +36,13 @@
                     {% if user.is_authenticated %}
                         <!-- Dashboard -->
                         <li class="nav-item">
-                            <a class="nav-link text-white {% if request.resolver_match.url_name in 'learner teacher parent admin_dashboard' %}active{% endif %}" href="{% url 'dashboard:learner' %}">
+                            <a class="nav-link text-white {% if request.resolver_match.url_name in 'learner teacher parent admin_dashboard' %}active{% endif %}" href="{% url 'dashboard:home' %}">
                                 <i class="bi bi-house-door-fill me-2"></i> Dashboard
                             </a>
                         </li>
 
                         <!-- Resources -->
-                        {% if user.role == 'learner' or user.role == 'teacher' %}
+                        {% if user.role == 'learner' or user.role == 'teacher' or user.role == 'parent' or user.role == 'admin' %}
                         <li class="nav-item">
                             <a class="nav-link text-white {% if 'resources' in request.path %}active{% endif %}" href="{% url 'resources:list' %}">
                                 <i class="bi bi-book-half me-2"></i> Resources
@@ -51,7 +51,7 @@
                         {% endif %}
 
                         <!-- Upload Resource (teachers only) -->
-                        {% if user.role == 'teacher' %}
+                        {% if user.role == 'teacher' or user.role == 'admin' %}
                         <li class="nav-item">
                             <a class="nav-link text-white" href="{% url 'resources:upload' %}">
                                 <i class="bi bi-cloud-arrow-up me-2"></i> Upload Resource
@@ -77,7 +77,7 @@
                         </li>
 
                         <!-- Admin Panel -->
-                        {% if user.role == 'admin' %}
+                        {% if user.role == 'admin' or user.is_superuser %}
                         <li class="nav-item">
                             <a class="nav-link text-white {% if 'admin' in request.path %}active{% endif %}" href="{% url 'dashboard:admin_dashboard' %}">
                                 <i class="bi bi-speedometer2 me-2"></i> Admin Panel
@@ -91,7 +91,7 @@
                                 <i class="bi bi-person-circle me-2"></i> Profile
                             </a>
                         </li>
-                    {% endif %}
+                    {% else %}<li class="nav-item"><a class="nav-link text-white" href="{% url 'core:home' %}">Home</a></li><li class="nav-item"><a class="nav-link text-white" href="{% url 'core:privacy' %}">Privacy</a></li><li class="nav-item"><a class="nav-link text-white" href="{% url 'accounts:login' %}">Login</a></li>{% endif %}
                 </ul>
 
                 <!-- Bottom section: Dark mode + Logout -->
@@ -122,6 +122,7 @@
 
             <!-- Page content -->
             <div class="p-3 p-lg-4">
+                {% if messages %}<div class="container-fluid">{% for message in messages %}<div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show" role="alert">{{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>{% endfor %}</div>{% endif %}
                 {% block content %}{% endblock %}
             </div>
         </main>

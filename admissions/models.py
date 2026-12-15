@@ -27,6 +27,7 @@ class AdmissionApplication(models.Model):
     report_card = models.FileField(upload_to='admissions/report/%Y/%m/', blank=True, null=True)
     additional_docs = models.FileField(upload_to='admissions/extra/%Y/%m/', blank=True, null=True)
     
+    privacy_consent_at = models.DateTimeField(null=True, blank=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
     submitted_at = models.DateTimeField(default=timezone.now)
     reviewed_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='reviewed_admissions')
