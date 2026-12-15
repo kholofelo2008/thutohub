@@ -1,51 +1,42 @@
-from django.views.generic import CreateView, TemplateView
-from django.views.generic.edit import UpdateView
+from django.contrib import messages
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import reverse_lazy
-from django.contrib import messages
+from django.views.generic import CreateView, DetailView
+from django.views.generic.edit import UpdateView
 from .forms import RegisterForm, LoginForm
-from django.contrib.auth.mixins import LoginRequiredMixin
-from .models import User   # ← this line fixes it
-
+from .models import User
 
 class ProfileUpdateView(LoginRequiredMixin, UpdateView):
-    model = User
-    fields = ['first_name', 'last_name', 'profile_picture']
-    template_name = 'accounts/profile.html'
-    success_url = reverse_lazy('dashboard:learner')  # or dynamic per role
-
-    def get_object(self):
-        return self.request.user
-
-class RegisterView(CreateView):
-    form_class = RegisterForm
-    template_name = 'accounts/register.html'
-    success_url = reverse_lazy('accounts:login')
-    
+    model=User
+    fields=['first_name','last_name','email','phone_number','profile_picture']
+    template_name='accounts/profile.html'
+    success_url=reverse_lazy('accounts:profile')
+    def get_object(self): return self.request.user
     def form_valid(self, form):
-        messages.success(self.request, "Account created! Please log in.")
+        messages.success(self.request,'Your profile has been updated.')
         return super().form_valid(form)
 
+class RegisterView(CreateView):
+    form_class=RegisterForm
+    template_name='accounts/register.html'
+    success_url=reverse_lazy('accounts:login')
+    def form_valid(self, form):
+        messages.success(self.request,'Account created. Please log in.')
+        return super().form_valid(form)
+    def form_invalid(self, form):
+        messages.error(self.request,'Please correct the errors below.')
+        return super().form_invalid(form)
+
 class CustomLoginView(LoginView):
-    form_class = LoginForm
-    template_name = 'accounts/login.html'
-    
-    def get_success_url(self):
-        # Redirect based on role after login
-        user = self.request.user
-        if user.is_admin:
-            return reverse_lazy('dashboard:admin_dashboard')  # We'll create these later
-        elif user.is_teacher:
-            return reverse_lazy('dashboard:teacher')
-        elif user.is_parent:
-            return reverse_lazy('dashboard:parent')
-        elif user.is_learner:
-            return reverse_lazy('dashboard:learner')
-        return reverse_lazy('core:home')  # Fallback
+    form_class=LoginForm
+    template_name='accounts/login.html'
+    def get_success_url(self): return reverse_lazy('dashboard:home')
 
 class CustomLogoutView(LogoutView):
-    next_page = reverse_lazy('accounts:login')
+    next_page=reverse_lazy('accounts:login')
 
-class ProfileView(LoginRequiredMixin, TemplateView):
-    template_name = 'accounts/profile.html'
-    # Add later: form to update profile pic, etc.
+class ProfileView(LoginRequiredMixin, DetailView):
+    model=User
+    template_name='accounts/profile.html'
+    def get_object(self): return self.request.user
