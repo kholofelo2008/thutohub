@@ -48,3 +48,19 @@ class AssessmentMark(models.Model):
     def percentage(self):
         return (self.mark / self.assessment.max_mark * 100) if self.assessment.max_mark else 0
     def __str__(self): return f'{self.learner}: {self.mark}/{self.assessment.max_mark}'
+
+
+class TermReportComment(models.Model):
+    learner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="term_report_comments", limit_choices_to={"role": "learner"})
+    year = models.PositiveSmallIntegerField()
+    term = models.PositiveSmallIntegerField(choices=Assessment.TERM_CHOICES)
+    teacher = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="term_comments_written")
+    comment = models.TextField(max_length=1500)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-year", "term"]
+        constraints = [models.UniqueConstraint(fields=["learner", "year", "term"], name="unique_learner_report_term_comment")]
+
+    def __str__(self):
+        return f"{self.learner} — Term {self.term}, {self.year}"
