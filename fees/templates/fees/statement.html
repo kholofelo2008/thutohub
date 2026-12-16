@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Fee statement | ThutoHub{% endblock %}
+{% block content %}
+<div class="container py-3">
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3"><div>{% if school.logo %}<img src="{{ school.logo.url }}" alt="{{ school.name }} logo" style="max-width:8rem;max-height:4rem;object-fit:contain">{% endif %}<h1 class="h2 mt-2">{{ school.name }} · Fee statement</h1><p>{{ learner.get_full_name|default:learner.username }} · {{ learner.get_grade_display|default:'Grade not set' }}</p></div><a class="btn btn-outline-primary" href="?format=pdf">Download PDF</a></div>
+  {% if school.address %}<p>{{ school.address|linebreaksbr }}</p>{% endif %}{% if school.phone %}<p>Phone: {{ school.phone }}</p>{% endif %}
+  <div class="alert {% if balance %}alert-warning{% else %}alert-success{% endif %}"><strong>Running balance: R{{ balance|floatformat:2 }}</strong></div>
+  <div class="table-responsive"><table class="table table-striped align-middle"><thead><tr><th>Month</th><th>Fee item</th><th class="text-end">Charge</th><th class="text-end">Paid</th><th class="text-end">Due</th><th class="text-end">Running balance</th></tr></thead><tbody>{% for invoice in invoices %}<tr><td>{{ invoice.period|date:'M Y' }}</td><td>{{ invoice.description }}<div class="small text-muted">Due {{ invoice.due_date|date:'d M Y' }}</div>{% for payment in invoice.payments.all %}<div class="small text-muted">{{ payment.paid_at|date:'d M Y' }} · {{ payment.get_method_display }} · R{{ payment.amount|floatformat:2 }}{% if payment.reference %} · {{ payment.reference }}{% endif %}</div>{% endfor %}</td><td class="text-end">R{{ invoice.amount|floatformat:2 }}</td><td class="text-end">R{{ invoice.paid_total|floatformat:2 }}</td><td class="text-end">R{{ invoice.balance_total|floatformat:2 }}</td><td class="text-end">R{{ invoice.running_balance|floatformat:2 }}</td></tr>{% empty %}<tr><td colspan="6" class="text-muted">No invoices are recorded for this learner.</td></tr>{% endfor %}</tbody></table></div>
+  {% if school.banking_details %}<section class="card mt-4"><div class="card-body"><h2 class="h5">Banking details</h2><p class="mb-0">{{ school.banking_details|linebreaksbr }}</p></div></section>{% endif %}
+</div>
+{% endblock %}

@@ -1,9 +1,9 @@
 name: Django CI
 on:
   push:
-    branches: ["main", "polish-v1"]
+    branches: ["main", "polish-v1", "fees-v1"]
   pull_request:
-    branches: ["main"]
+    branches: ["main", "polish-v1"]
 jobs:
   build:
     runs-on: ubuntu-latest

@@ -1,24 +1,27 @@
-// Theme toggle (dark/light)
-document.addEventListener('DOMContentLoaded', () => {
-    const toggle = document.getElementById('theme-toggle');
-    const html = document.documentElement;
+(() => {
+    const root = document.documentElement;
+    const toggle = document.getElementById("darkModeToggle");
+    let darkMode = root.dataset.bsTheme === "dark";
 
-    // Check saved preference or system preference
-    if (localStorage.getItem('theme') === 'light' || 
-        (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: light)').matches)) {
-        html.setAttribute('data-bs-theme', 'light');
-        toggle.innerHTML = '<i class="bi bi-sun-fill"></i>';
+    try {
+        darkMode = window.localStorage.getItem("darkMode") === "enabled";
+    } catch (error) {
+        // Theme switching still works for this page when storage is unavailable.
     }
 
-    toggle.addEventListener('click', () => {
-        if (html.getAttribute('data-bs-theme') === 'dark') {
-            html.setAttribute('data-bs-theme', 'light');
-            toggle.innerHTML = '<i class="bi bi-sun-fill"></i>';
-            localStorage.setItem('theme', 'light');
-        } else {
-            html.setAttribute('data-bs-theme', 'dark');
-            toggle.innerHTML = '<i class="bi bi-moon-stars-fill"></i>';
-            localStorage.setItem('theme', 'dark');
+    root.dataset.bsTheme = darkMode ? "dark" : "light";
+
+    if (!toggle) {
+        return;
+    }
+
+    toggle.checked = darkMode;
+    toggle.addEventListener("change", () => {
+        root.dataset.bsTheme = toggle.checked ? "dark" : "light";
+        try {
+            window.localStorage.setItem("darkMode", toggle.checked ? "enabled" : "disabled");
+        } catch (error) {
+            // Do not block the theme toggle when storage is unavailable.
         }
     });
-});
+})();

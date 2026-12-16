@@ -1,1 +1,126 @@
-{% extends 'base.html' %}{% block title %}ThutoHub | School management made easier{% endblock %}{% block content %}<div class="container py-4 py-md-5"><section class="rounded-4 bg-primary text-white p-4 p-md-5 mb-5"><div class="row align-items-center"><div class="col-lg-7"><span class="badge bg-light text-primary mb-3">Built for South African schools</span><h1 class="display-5 fw-bold">More time for teaching. Less time on admin.</h1><p class="lead">ThutoHub helps small private schools, tutoring centres and creches bring admissions, parent communication, attendance and learner results together.</p><a href="{% url 'accounts:login' %}" class="btn btn-light btn-lg me-2">Log in</a><a href="#demo" class="btn btn-outline-light btn-lg">Request a demo</a></div><div class="col-lg-5 mt-4 mt-lg-0"><div class="bg-white text-dark rounded-4 p-4"><h3>Everything in one place</h3><ul class="mb-0"><li>Class groups and teacher access</li><li>Daily attendance and term marks</li><li>Parent updates, admissions and resources</li></ul></div></div></div></section><div class="row g-3 mb-5"><div class="col-md-4"><div class="card h-100"><div class="card-body"><h4>Know what is happening</h4><p class="mb-0">Share announcements, learning resources, attendance and assessment results with the right people.</p></div></div></div><div class="col-md-4"><div class="card h-100"><div class="card-body"><h4>Keep families connected</h4><p class="mb-0">Parents can follow each linked child's school information from a phone-friendly dashboard.</p></div></div></div><div class="col-md-4"><div class="card h-100"><div class="card-body"><h4>Stay organised</h4><p class="mb-0">Manage admissions, classes, registers and reports in one school portal.</p></div></div></div></div><section id="demo" class="card shadow-sm"><div class="card-body p-4"><h2>Request a demo</h2><p>Tell us about your school or learning centre and we will get in touch.</p><form method="post" class="row g-3">{% csrf_token %}{{ form.as_p }}<div><button class="btn btn-primary" type="submit">Send request</button></div></form></div></section><p class="small text-muted mt-4">Read our <a href="{% url 'core:privacy' %}">privacy notice</a>.</p></div>{% endblock %}
+{% extends 'base.html' %}
+
+{% block title %}ThutoHub | School management made easier{% endblock %}
+
+{% block content %}
+<div class="container py-3 py-lg-4">
+    <section class="hero-panel rounded-4 p-4 p-lg-5 mb-5" aria-labelledby="hero-title">
+        <div class="row align-items-center g-4 g-xl-5">
+            <div class="col-lg-7 hero-copy">
+                <span class="badge rounded-pill text-bg-light text-primary px-3 py-2 mb-3">
+                    Built for South African schools
+                </span>
+                <h1 class="display-4 fw-bold mb-3" id="hero-title">More time for teaching. Less time on admin.</h1>
+                <p class="lead mb-4">
+                    Keep learner records, school fees, attendance and family updates together in one straightforward portal.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{% url 'accounts:login' %}" class="btn btn-light btn-lg fw-semibold px-4">Log in</a>
+                    <a href="#demo" class="btn btn-outline-light btn-lg px-4">Request a demo</a>
+                </div>
+            </div>
+            <div class="col-lg-5 hero-visual">
+                <div class="hero-feature-card rounded-4 p-4 p-lg-4">
+                    <p class="section-eyebrow mb-1">A clearer school day</p>
+                    <h2 class="h4 fw-bold mb-3">The details families need, in one place</h2>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex align-items-center gap-3">
+                            <i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Balances, invoices and statements</span>
+                        </li>
+                        <li class="list-group-item d-flex align-items-center gap-3">
+                            <i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Attendance and term results</span>
+                        </li>
+                        <li class="list-group-item d-flex align-items-center gap-3">
+                            <i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>Updates for each linked child</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="mb-5" aria-labelledby="features-title">
+        <div class="row align-items-end g-3 mb-3">
+            <div class="col-md-8">
+                <p class="section-eyebrow mb-2">One school portal</p>
+                <h2 class="h2 fw-bold mb-1" id="features-title">The everyday work, made simpler</h2>
+                <p class="text-body-secondary mb-0">Useful tools for school teams and the families they support.</p>
+            </div>
+        </div>
+        <div class="row g-3">
+            <div class="col-md-6 col-xl-3">
+                <article class="card feature-card">
+                    <div class="card-body p-4">
+                        <span class="feature-icon mb-3"><i class="bi bi-cash-stack" aria-hidden="true"></i></span>
+                        <h3 class="h5 fw-bold">Fee management</h3>
+                        <p class="text-body-secondary mb-0">Set fee items, create monthly invoices, record payments and share printable statements.</p>
+                    </div>
+                </article>
+            </div>
+            <div class="col-md-6 col-xl-3">
+                <article class="card feature-card">
+                    <div class="card-body p-4">
+                        <span class="feature-icon mb-3"><i class="bi bi-people-fill" aria-hidden="true"></i></span>
+                        <h3 class="h5 fw-bold">Parent portal</h3>
+                        <p class="text-body-secondary mb-0">Parents can follow their linked children’s balances, attendance, marks and school updates.</p>
+                    </div>
+                </article>
+            </div>
+            <div class="col-md-6 col-xl-3">
+                <article class="card feature-card">
+                    <div class="card-body p-4">
+                        <span class="feature-icon mb-3"><i class="bi bi-journal-check" aria-hidden="true"></i></span>
+                        <h3 class="h5 fw-bold">Learner records</h3>
+                        <p class="text-body-secondary mb-0">Manage classes, attendance registers, assessment marks and term report cards.</p>
+                    </div>
+                </article>
+            </div>
+            <div class="col-md-6 col-xl-3">
+                <article class="card feature-card">
+                    <div class="card-body p-4">
+                        <span class="feature-icon mb-3"><i class="bi bi-megaphone-fill" aria-hidden="true"></i></span>
+                        <h3 class="h5 fw-bold">Family updates</h3>
+                        <p class="text-body-secondary mb-0">Share announcements and send optional email notices for fees, absences and updates.</p>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section id="demo" class="demo-panel card rounded-4 mb-4" aria-labelledby="demo-title">
+        <div class="card-body p-4 p-lg-5">
+            <div class="row g-4 align-items-start">
+                <div class="col-lg-5">
+                    <p class="section-eyebrow mb-2">See if it fits your school</p>
+                    <h2 class="h2 fw-bold" id="demo-title">Request a demo</h2>
+                    <p class="text-body-secondary mb-0">Tell us a little about your school or learning centre. The team can follow up using the contact details you provide.</p>
+                </div>
+                <div class="col-lg-7">
+                    <form method="post" class="row g-3">
+                        {% csrf_token %}
+                        {% for field in form %}
+                            <div class="{% if field.name == 'message' %}col-12{% else %}col-md-6{% endif %}">
+                                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {{ field }}
+                                {% for error in field.errors %}
+                                    <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endfor %}
+                        {% if form.non_field_errors %}
+                            <div class="col-12" role="alert">
+                                {% for error in form.non_field_errors %}<div class="alert alert-danger mb-0">{{ error }}</div>{% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="col-12">
+                            <button class="btn btn-primary btn-lg px-4" type="submit">Send demo request</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <p class="small text-body-secondary mb-0">Please read our <a href="{% url 'core:privacy' %}">privacy notice</a>.</p>
+</div>
+{% endblock %}

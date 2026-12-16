@@ -1,13 +1,15 @@
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.db.models import Q
 from django.shortcuts import redirect
+from django.urls import reverse_lazy
 from django.views.generic import TemplateView
 from accounts.models import User
 from admissions.models import AdmissionApplication
+from school.models import SchoolSettings
 from announcements.models import Announcement
 from chat.models import Message
 from resources.models import Resource
-from .models import ClassGroup, AttendanceRecord, AssessmentMark
+from .models import ClassGroup, AttendanceRecord, AssessmentMark, TermReportComment
 
 class RoleRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
     role=None
@@ -48,7 +50,8 @@ class ParentDashboardView(ParentRequiredMixin,TemplateView):
     template_name='dashboard/parent.html'
     def get_context_data(self,**kwargs):
         c=super().get_context_data(**kwargs);u=self.request.user;children=u.children.all().prefetch_related('school_classes');c['children']=children
-        c['child_details']=[{'child':ch,'classes':ch.school_classes.all(),'attendance':AttendanceRecord.objects.filter(learner=ch).select_related('class_group')[:10],'marks':AssessmentMark.objects.filter(learner=ch).select_related('assessment')[:10]} for ch in children]
+        from fees.services import learner_balance
+        c['child_details']=[{'child':ch,'classes':ch.school_classes.all(),'fee_balance':learner_balance(ch),'attendance':AttendanceRecord.objects.filter(learner=ch).select_related('class_group')[:10],'marks':AssessmentMark.objects.filter(learner=ch).select_related('assessment').order_by('-assessment__date')[:10]} for ch in children]
         c['announcements']=visible_announcements(u,[ch.grade for ch in children if ch.grade])[:5];c['applications']=AdmissionApplication.objects.filter(parent=u).order_by('-submitted_at');c['unread_messages']=Message.objects.filter(receiver=u,is_read=False).count();c['latest_resources']=Resource.objects.filter(Q(grade__in=[ch.grade for ch in children if ch.grade])|Q(grade__isnull=True)).order_by('-created_at')[:5]
         return c
 
@@ -109,14 +112,47 @@ def marks_entry(request,class_id):
     return render(request,'dashboard/marks.html',{'class_group':group,'learners':learners,'assessments':Assessment.objects.filter(class_group=group).prefetch_related('marks')})
 
 @login_required
-def term_report(request,learner_id):
-    learner=get_object_or_404(User,pk=learner_id,role='learner')
-    allowed=request.user.is_superuser or request.user.role=='admin' or request.user==learner or (request.user.role=='parent' and learner.parents.filter(pk=request.user.pk).exists())
-    if not allowed: return HttpResponse('Forbidden',status=403)
-    term=request.GET.get('term')
-    marks=AssessmentMark.objects.filter(learner=learner).select_related('assessment','assessment__class_group')
-    if term and term.isdigit(): marks=marks.filter(assessment__term=int(term))
-    return render(request,'dashboard/term_report.html',{'learner':learner,'marks':marks,'term':term})
+def term_report(request, learner_id):
+    learner = get_object_or_404(User, pk=learner_id, role='learner')
+    teacher_access = request.user.role == 'teacher' and ClassGroup.objects.filter(class_teacher=request.user, learners=learner).exists()
+    allowed = request.user.is_superuser or request.user.role == 'admin' or request.user == learner or (request.user.role == 'parent' and learner.parents.filter(pk=request.user.pk).exists()) or teacher_access
+    if not allowed:
+        return HttpResponse('Forbidden', status=403)
+    try:
+        year = int(request.GET.get('year', date.today().year))
+        if year < 2000 or year > 2100:
+            raise ValueError
+    except (TypeError, ValueError):
+        year = date.today().year
+    term = request.GET.get('term', '1')
+    if not term.isdigit() or int(term) not in (1, 2, 3, 4):
+        term = '1'
+    term_number = int(term)
+    marks = AssessmentMark.objects.filter(learner=learner, assessment__date__year=year, assessment__term=term_number).select_related('assessment', 'assessment__class_group').order_by('assessment__subject', 'assessment__date', 'assessment__title')
+    comment = TermReportComment.objects.filter(learner=learner, year=year, term=term_number).first()
+    attendance_counts = {status: AttendanceRecord.objects.filter(learner=learner, date__year=year, status=status).count() for status in ('present', 'absent', 'late')}
+    if request.method == 'POST':
+        if not (request.user.is_superuser or request.user.role == 'admin' or teacher_access):
+            return HttpResponse('Forbidden', status=403)
+        text = request.POST.get('comment', '').strip()
+        if len(text) > 1500:
+            messages.error(request, 'Teacher comment must be 1,500 characters or fewer.')
+        else:
+            TermReportComment.objects.update_or_create(
+                learner=learner, year=year, term=term_number,
+                defaults={'teacher': request.user, 'comment': text},
+            )
+            messages.success(request, 'Term report comment saved.')
+        return redirect(f'{reverse_lazy("dashboard:term_report", args=[learner.pk])}?year={year}&term={term_number}')
+    school = SchoolSettings.get_solo()
+    if request.GET.get('format') == 'pdf':
+        from .report_pdfs import term_report_pdf
+        return term_report_pdf(learner, list(marks), attendance_counts, comment, school, year, term_number)
+    return render(request, 'dashboard/term_report.html', {
+        'learner': learner, 'marks': marks, 'term': str(term_number), 'year': year,
+        'comment': comment, 'attendance_counts': attendance_counts,
+        'school': school, 'can_edit_comment': request.user.is_superuser or request.user.role == 'admin' or teacher_access,
+    })
 
 @login_required
 @user_passes_test(lambda u: u.role=='admin' or u.is_superuser)
